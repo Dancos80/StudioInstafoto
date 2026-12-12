@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101426">
+<meta name="description" content="Editor de fotos para Feed e Stories do Instagram.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Meu Instagram Studio</title>
+<style>
+:root{--bg:#0e1220;--panel:#171d30;--panel2:#202942;--text:#f5f7ff;--muted:#aeb8d0;--accent:#8c7cff;--line:#303b59}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#101426,#17152c 55%,#101d2d);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:22px 18px 14px;max-width:1150px;margin:auto}header .eyebrow{color:#b8adff;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:800}h1{font-size:clamp(25px,5vw,38px);line-height:1.08;margin:7px 0}header p{color:var(--muted);margin:8px 0 0}
+main{max-width:1150px;margin:auto;padding:0 14px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,390px);gap:16px}
+.panel{background:rgba(23,29,48,.94);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 14px 40px #0003}
+h2{font-size:16px;margin:0 0 12px}.section{margin-bottom:18px}.section:last-child{margin-bottom:0}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 6px;color:#e6eaff}
+input[type=text],input[type=date],select{width:100%;background:#0f1628;border:1px solid #394665;color:var(--text);border-radius:11px;padding:11px 12px;font:inherit;outline:none}
+input[type=file]{width:100%;color:var(--muted);font-size:13px}
+input[type=file]::file-selector-button{background:#34305f;color:white;border:0;padding:10px 12px;border-radius:9px;margin-right:10px;font-weight:700}
+input[type=range]{width:100%;accent-color:#a99cff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.templates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:420px;overflow:auto;padding:2px}
+.template{border:1px solid #3a4563;border-radius:12px;background:#11182a;color:white;padding:7px;text-align:left;cursor:pointer;min-width:0}
+.template[aria-pressed=true]{border:2px solid #b7aaff;background:#282448;box-shadow:0 0 0 2px #8c7cff33}
+.swatch{height:58px;border-radius:7px;margin-bottom:6px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.swatch:before{content:"";position:absolute;inset:7px;border:1px solid #ffffffb8;border-radius:3px}
+.swatch:after{content:"";position:absolute;left:15%;right:15%;bottom:13px;height:5px;border-radius:8px;background:#ffffffb0}
+.template strong{display:block;font-size:11px;line-height:1.2}.template small{display:block;color:#aeb8d0;font-size:10px;margin-top:2px}
+.preview-wrap{background:#090d17;border:1px solid #303a54;border-radius:16px;padding:10px;display:flex;align-items:center;justify-content:center;min-height:300px}
+canvas{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;border-radius:7px;touch-action:none;background:#202942}
+.hint{color:var(--muted);font-size:12px;margin:8px 0 0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:800;font-size:14px;cursor:pointer;color:white;background:#34305f;flex:1}.btn.primary{background:linear-gradient(100deg,#725cf6,#a34edb)}.btn.secondary{background:#26334e;border:1px solid #455372}.btn:disabled{opacity:.45;cursor:not-allowed}
+.pillrow{display:flex;gap:8px}.pill{flex:1;background:#10182a;border:1px solid #3b4765;color:#cbd4eb;padding:10px;border-radius:11px;font-weight:700;cursor:pointer}.pill.active{background:#39316c;border-color:#a99cff;color:white}
+.check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.check input{accent-color:#9b8bff}
+.notice{border-radius:12px;background:#10182a;border:1px solid #34415f;padding:11px;color:#c4cde2;font-size:12px}
+footer{max-width:1150px;margin:0 auto;padding:0 16px 24px;color:#8e9ab7;font-size:11px}
+@media(max-width:800px){main{grid-template-columns:1fr}.preview-wrap{min-height:250px}.templates{grid-template-columns:repeat(4,minmax(0,1fr));max-height:300px}.template strong{font-size:10px}}
+@media(max-width:420px){.templates{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Editor de fotos • versão 2.0</div><h1>Meu Instagram Studio</h1><p>Escolha um modelo, carregue sua foto, personalize e salve para publicar no Instagram.</p></header>
+<main>
+<section class="panel">
+  <div class="section">
+    <h2>1. Escolha o formato</h2>
+    <div class="pillrow"><button class="pill active" id="feedBtn" type="button">Feed · 4:5</button><button class="pill" id="storyBtn" type="button">Stories · 9:16</button></div>
+  </div>
+  <div class="section">
+    <h2>2. Escolha uma moldura</h2>
+    <div class="templates" id="templates"></div>
+  </div>
+  <div class="section">
+    <h2>3. Carregue sua foto</h2>
+    <input id="photoInput" type="file" accept="image/*">
+    <p class="hint">A foto é processada no próprio aparelho; não é enviada para um servidor.</p>
+  </div>
+  <div class="section">
+    <h2>4. Personalize</h2>
+    <div class="grid">
+      <div><label for="headline">Frase principal</label><input id="headline" type="text" maxlength="48" placeholder="Ex.: Viva o agora!"></div>
+      <div><label for="handle">Seu @perfil</label><input id="handle" type="text" maxlength="30" placeholder="@seuperfil"></div>
+      <div><label for="location">Localização (opcional)</label><input id="location" type="text" maxlength="36" placeholder="Rio de Janeiro"></div>
+      <div><label for="tagline">Rodapé / hashtag</label><input id="tagline" type="text" maxlength="48" placeholder="#Gratidão"></div>
+      <div><label for="customDate">Data personalizada</label><input id="customDate" type="date"></div>
+      <div><label for="locationIcon">Ícone da localização</label><select id="locationIcon"><option value="📍">📍 Pin clássico</option><option value="🧭">🧭 Bússola</option><option value="🌍">🌍 Globo</option><option value="🏖️">🏖️ Praia</option><option value="🏙️">🏙️ Cidade</option><option value="✈️">✈️ Viagem</option><option value="📌">📌 Marcador</option><option value="">Sem ícone</option></select></div>
+      <div><label for="extraEmoji">Emoji / símbolo</label><input id="extraEmoji" type="text" maxlength="12" placeholder="✨ ❤️ ☀️"></div>
+      <div><label for="extraText">Texto do adesivo</label><input id="extraText" type="text" maxlength="28" placeholder="Ex.: Dia especial!"></div>
+    </div>
+    <div style="margin-top:12px"><label for="zoom">Zoom da foto</label><input id="zoom" type="range" min="1" max="2.5" step=".01" value="1"><div class="hint">Arraste a foto na prévia para ajustar a posição.</div></div>
+    <label class="check" style="margin-top:10px"><input type="checkbox" id="showDate" checked> Mostrar data (usa a data personalizada se preenchida)</label>
+  </div>
+</section>
+<section class="panel">
+  <div class="section"><h2>Prévia do resultado</h2><div class="preview-wrap"><canvas id="canvas" width="1080" height="1350" aria-label="Prévia da imagem editada"></canvas></div><p class="hint" id="previewHint">Carregue uma foto para começar. Você também pode testar os modelos antes.</p></div>
+  <div class="section"><h2>5. Salve ou compartilhe</h2><div class="btnrow"><button class="btn primary" id="saveBtn" type="button">↓ Salvar JPG</button><button class="btn secondary" id="shareBtn" type="button">Compartilhar</button></div><p class="hint">Depois de salvar, abra o Instagram e escolha a imagem na galeria. O botão Compartilhar também pode abrir o Instagram, se disponível no seu aparelho.</p></div>
+  <div class="notice">Dica: para Feed, use 4:5. Para Stories, use 9:16. O arquivo é exportado em alta resolução (1080 px de largura).</div>
+</section>
+</main>
+<footer>Meu Instagram Studio • Editor local de molduras • versão 2.0. Os textos e informações inseridos são de sua responsabilidade.</footer>
+<script>
+(() => {
+const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getContext('2d');
+const templates=[
+{name:'Clássico',sub:'Branco e social',a:'#f8f8ff',b:'#f04b91',kind:'classic'},
+{name:'Premium azul',sub:'Elegante',a:'#052e63',b:'#1586c8',kind:'premium'},
+{name:'Lifestyle',sub:'Vibrante',a:'#0754a7',b:'#ffd22f',kind:'life'},
+{name:'Viagem',sub:'Cartão-postal',a:'#d8bd91',b:'#496d8c',kind:'travel'},
+{name:'Retrô',sub:'Filme analógico',a:'#191714',b:'#b58a49',kind:'retro'},
+{name:'Dark gold',sub:'Preto e dourado',a:'#08090e',b:'#c99b37',kind:'dark'},
+{name:'Tropical',sub:'Azul e verde',a:'#007d9b',b:'#70d5a0',kind:'tropical'},
+{name:'Minimalista',sub:'Limpo e leve',a:'#f1eee7',b:'#b9c7d4',kind:'minimal'},
+{name:'Lavanda',sub:'Suave',a:'#a58bdb',b:'#f3c8e9',kind:'lavender'},
+{name:'Neon',sub:'Urbano',a:'#14122b',b:'#c321e8',kind:'neon'},
+{name:'Pôr do sol',sub:'Quente',a:'#f06b45',b:'#f5b94b',kind:'sunset'},
+{name:'Editorial',sub:'Revista',a:'#e9e2d4',b:'#252525',kind:'editorial'},
+{name:'Cobalto',sub:'Azul intenso',a:'#062cc5',b:'#6b9cff',kind:'cobalt'},
+{name:'Botânico',sub:'Verde natural',a:'#173f32',b:'#9dbb87',kind:'botanical'},
+{name:'Areia',sub:'Tons terrosos',a:'#c8a47c',b:'#684b3a',kind:'earth'},
+{name:'Pop',sub:'Gráfico',a:'#ff4b59',b:'#ffc928',kind:'pop'},
+{name:'Polaroid',sub:'Foto instantânea',a:'#fffdf4',b:'#d9d1bd',kind:'polaroid'},
+{name:'Noite',sub:'Cinematográfico',a:'#101a35',b:'#53648c',kind:'night'},
+{name:'Romântico',sub:'Rosa e vinho',a:'#692d4b',b:'#e5a9bd',kind:'romance'},
+{name:'Clean creator',sub:'Perfil criador',a:'#1c2538',b:'#8e9fff',kind:'creator'}
+];
+let selected=0, format='feed', photo=null, imgX=0,imgY=0,drag=null;
+const today=()=>new Intl.DateTimeFormat('pt-BR').format(new Date());
+const esc=s=>String(s||'').trim();
+function setupCanvas(){canvas.width=1080;canvas.height=format==='feed'?1350:1920;draw()}
+function roundedRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=4;ctx.stroke()}}
+function fitPhoto(){if(!photo)return;const W=canvas.width,H=canvas.height;const scale=Math.max(W/photo.width,H/photo.height)*Number($('zoom').value);const w=photo.width*scale,h=photo.height*scale;const cx=(W-w)/2+imgX,cy=(H-h)/2+imgY;ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();ctx.drawImage(photo,cx,cy,w,h);ctx.restore()}
+function text(str,x,y,size,color,font='700 42px system-ui',align='left'){ctx.fillStyle=color;ctx.font=font;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(str,x,y)}
+function wrapText(str,maxWidth,font){ctx.font=font;let words=str.split(/\s+/),lines=[],line='';for(const word of words){let test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines.slice(0,2)}
+function draw(){
+ const W=canvas.width,H=canvas.height,t=templates[selected],story=format==='story',scale=H/1350;
+ ctx.clearRect(0,0,W,H);
+ const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,t.a);bg.addColorStop(1,t.b);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ if(photo)fitPhoto();else{ctx.fillStyle='#17243a';ctx.fillRect(35,35,W-70,H-70);text('SUA FOTO AQUI',W/2,H*.48,42,'#cbd5ef','700 42px system-ui','center');text('Carregue uma imagem para visualizar',W/2,H*.53,25,'#9caac8','400 25px system-ui','center')}
+ const k=t.kind,white='#fff',dark='#171923',gold='#f3c85b',ink=['classic','minimal','polaroid','editorial'].includes(k)?'#222':white;
+ // Overlay and frame language for each model
+ if(k==='classic'){
+   ctx.fillStyle='#fff';ctx.fillRect(0,H-205*scale,W,205*scale);ctx.fillStyle='#e9e9ef';ctx.fillRect(0,0,W,90*scale);
+   text('◎  INSTAGRAM',38,45*scale,30*scale,'#24242b','700 30px system-ui');text(esc($('handle').value)||'@seuperfil',40,H-155*scale,27*scale,dark);
+   text('♡   ◯   ➤',40,H-105*scale,34*scale,'#ed416b');text(esc($('tagline').value)||'#Momentos',40,H-48*scale,24*scale,'#2467c7');
+ }else if(k==='premium'||k==='creator'||k==='night'){
+   ctx.fillStyle='#07152b88';ctx.fillRect(0,H*.77,W,H*.23);ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.strokeRect(35,35,W-70,H-70);
+   text(esc($('handle').value).toUpperCase()||'SEU NOME',W/2,90*scale,27*scale,white,'600 27px system-ui','center');
+   text(esc($('headline').value)||'Gratidão por mais um dia',55,H*.82,42*scale,white,'italic 600 42px Georgia');
+   text(esc($('tagline').value)||'VIVA • AGRADEÇA • SORRIA',55,H*.91,24*scale,gold);
+ }else if(k==='life'||k==='pop'||k==='sunset'){
+   ctx.fillStyle='#10172cbb';ctx.fillRect(0,0,W,story?250*scale:190*scale);
+   text(esc($('headline').value)||'VIVA A VIDA!',48,story?115*scale:95*scale,58*scale,white,'900 58px system-ui');
+   ctx.fillStyle=gold;ctx.fillRect(48,H-150*scale,W*.48,7*scale);
+   text(esc($('tagline').value)||'#POSITIVIDADE',48,H-95*scale,27*scale,white);
+ }else if(k==='travel'){
+   ctx.fillStyle='#f5ead6e8';ctx.fillRect(0,H-260*scale,W,260*scale);ctx.strokeStyle='#fff';ctx.lineWidth=13;ctx.setLineDash([18,10]);ctx.strokeRect(25,25,W-50,H-50);ctx.setLineDash([]);
+   text('✈  MEMÓRIAS PELO CAMINHO',45,H-205*scale,28*scale,'#4a5660');
+   text(esc($('location').value)||'NOVOS LUGARES',45,H-145*scale,40*scale,'#2b3a4a','800 40px system-ui');
+   text(esc($('headline').value)||'Viajar é viver!',45,H-75*scale,30*scale,'#6b4635','italic 30px Georgia');
+ }else if(k==='retro'||k==='polaroid'){
+   if(k==='polaroid'){ctx.fillStyle='#fffdf4';ctx.fillRect(35,H-245*scale,W-70,210*scale);text(esc($('headline').value)||'Um bom momento',65,H-175*scale,36*scale,'#29251e','italic 36px Georgia');text(esc($('location').value)||today(),65,H-105*scale,23*scale,'#625b4e')}
+   else{ctx.strokeStyle='#e7c58a';ctx.lineWidth=15;ctx.strokeRect(24,24,W-48,H-48);text('FILM  •  01',50,80*scale,25*scale,'#f4d7a3','700 25px monospace');text(esc($('headline').value)||'GOOD VIBES',50,H-90*scale,48*scale,'#f4d7a3','italic 48px Georgia')}
+ }else if(k==='minimal'||k==='editorial'){
+   ctx.strokeStyle=k==='minimal'?'#fff':'#252525';ctx.lineWidth=5;ctx.strokeRect(42,42,W-84,H-84);
+   ctx.fillStyle=k==='minimal'?'#f4f1e9e8':'#eee8dbe8';ctx.fillRect(42,H-205*scale,W-84,163*scale);
+   text(esc($('headline').value)||'MOMENTOS',70,H-145*scale,42*scale,'#252525','800 42px Georgia');
+   text(esc($('tagline').value)||'REGISTROS DA VIDA',70,H-85*scale,22*scale,'#555','500 22px system-ui');
+ }else if(k==='tropical'||k==='botanical'||k==='earth'||k==='lavender'||k==='romance'||k==='cobalt'){
+   ctx.fillStyle='#061b2c88';ctx.fillRect(0,H-185*scale,W,185*scale);ctx.strokeStyle='#ffffffcc';ctx.lineWidth=4;ctx.strokeRect(34,34,W-68,H-68);
+   text(esc($('headline').value)||'COLECIONE MOMENTOS',55,H-125*scale,39*scale,white,'700 39px system-ui');
+   text(esc($('tagline').value)||'#GRATIDÃO',55,H-65*scale,25*scale,white);
+ }else if(k==='neon'){
+   ctx.shadowColor='#ff47e8';ctx.shadowBlur=24;ctx.strokeStyle='#ff65ed';ctx.lineWidth=7;ctx.strokeRect(34,34,W-68,H-68);ctx.shadowBlur=0;
+   text(esc($('headline').value)||'MAKE IT COUNT',55,105*scale,47*scale,white,'800 47px system-ui');
+   text(esc($('tagline').value)||'SEJA SUA MELHOR VERSÃO',55,H-85*scale,25*scale,'#ffb7f4');
+ }
+ // Personalizable sticker: emoji and short caption
+ const emoji=esc($('extraEmoji').value), sticker=esc($('extraText').value);
+ if(emoji || sticker){
+   const sy=H*.16, sx=W-58;
+   ctx.save();ctx.textAlign='right';ctx.textBaseline='middle';
+   if(emoji) text(emoji,sx,sy,66*scale,white,'700 66px system-ui','right');
+   if(sticker){
+     ctx.font=`700 ${23*scale}px system-ui`;
+     const tw=Math.min(ctx.measureText(sticker).width+34*scale,W*.72);
+     roundedRect(W-tw-34,sy+48*scale,tw,48*scale,18*scale,'#10172cbb','#ffffffaa');
+     text(sticker,W-50,sy+72*scale,22*scale,white,'700 22px system-ui','right');
+   }
+   ctx.restore();
+ }
+ // Consistent optional details, positioned in a safe margin
+ const loc=esc($('location').value),date=$('showDate').checked?($('customDate').value?new Intl.DateTimeFormat('pt-BR').format(new Date($('customDate').value+'T12:00:00')):today()):'';
+ const locIcon=esc($('locationIcon').value);
+ if((loc||date)&&!['travel','polaroid'].includes(k)){
+   const y=H-(k==='classic'?22:k==='premium'||k==='creator'||k==='night'?34:30)*scale;
+   text([loc?(locIcon+' '+loc):'',date].filter(Boolean).join('  •  '),W-45,y,20*scale,ink,'500 20px system-ui','right');
+ }
+ if(!photo){ctx.fillStyle='#0005';ctx.fillRect(0,0,W,H)}
+}
+function renderTemplates(){const box=$('templates');box.innerHTML='';templates.forEach((t,i)=>{const b=document.createElement('button');b.className='template';b.type='button';b.setAttribute('aria-pressed',i===selected?'true':'false');b.innerHTML=`<div class="swatch" style="--c1:${t.a};--c2:${t.b}"></div><strong>${t.name}</strong><small>${t.sub}</small>`;b.addEventListener('click',()=>{selected=i;renderTemplates();draw()});box.appendChild(b)})}
+$('feedBtn').onclick=()=>{format='feed';$('feedBtn').classList.add('active');$('storyBtn').classList.remove('active');imgX=imgY=0;setupCanvas()};
+$('storyBtn').onclick=()=>{format='story';$('storyBtn').classList.add('active');$('feedBtn').classList.remove('active');imgX=imgY=0;setupCanvas()};
+$('photoInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');return}const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{photo=im;imgX=imgY=0;$('previewHint').textContent='Foto carregada. Arraste a imagem na prévia para ajustar o enquadramento.';draw();URL.revokeObjectURL(url)};im.onerror=()=>alert('Não foi possível abrir esta imagem.');im.src=url});
+['headline','handle','location','tagline','showDate','customDate','locationIcon','extraEmoji','extraText'].forEach(id=>$(id).addEventListener('input',draw));
+$('zoom').addEventListener('input',draw);
+canvas.addEventListener('pointerdown',e=>{if(!photo)return;canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,ox:imgX,oy:imgY}});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const rect=canvas.getBoundingClientRect(),sx=canvas.width/rect.width,sy=canvas.height/rect.height;imgX=drag.ox+(e.clientX-drag.x)*sx;imgY=drag.oy+(e.clientY-drag.y)*sy;draw()});
+canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
+function blob(){return new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94))}
+$('saveBtn').onclick=async()=>{draw();const b=await blob();if(!b){alert('Não foi possível gerar a imagem.');return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`instagram-studio-${format}-${Date.now()}.jpg`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+$('shareBtn').onclick=async()=>{draw();const b=await blob();if(!b)return;const file=new File([b],`instagram-studio-${format}.jpg`,{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Minha foto para Instagram',text:'Criado com Meu Instagram Studio'});}else{alert('O compartilhamento direto não está disponível neste navegador. Toque em “Salvar JPG” e selecione a imagem no Instagram.')}}catch(err){if(err.name!=='AbortError')alert('Não foi possível compartilhar. Salve o JPG e abra o Instagram.')}};
+renderTemplates();setupCanvas();
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA offline:', err));
+  });
+}
+</script>
+
+</body></html>

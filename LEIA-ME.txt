@@ -1,0 +1,22 @@
+MEU INSTAGRAM STUDIO — PACOTE INSTALÁVEL (PWA)
+
+O que há neste pacote:
+- index.html: editor de fotos
+- manifest.webmanifest: identificação do app instalável
+- sw.js: cache para abrir mesmo sem conexão depois da primeira visita
+- icon-192.png e icon-512.png: ícones do app
+
+IMPORTANTE:
+Para o Android oferecer "Instalar app" / "Adicionar à tela inicial" como aplicativo,
+publique TODOS estes arquivos juntos em um endereço HTTPS. Abrir index.html diretamente
+como arquivo local não ativa a instalação PWA.
+
+Depois de publicar:
+1. Abra o endereço HTTPS no Google Chrome do Android.
+2. Abra o menu ⋮ do Chrome.
+3. Toque em "Instalar app" ou "Adicionar à tela inicial".
+4. Confirme. O ícone "Instagram Studio" aparecerá na tela inicial.
+5. Abra pelo ícone. Na primeira visita precisa de internet; depois os arquivos do app
+   ficam em cache e o editor pode abrir offline.
+
+As fotos continuam sendo processadas localmente no aparelho pelo editor.
